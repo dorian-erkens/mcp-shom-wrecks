@@ -202,7 +202,8 @@ Les recherches par nom utilisent des filtres CQL `ILIKE` côté serveur, avec un
 
 ## Utilisé par
 
-- [Dive Director](https://github.com/dorian-erkens/dive-director) — Assistant DP pour Claude Code (agent `wreck-finder`)
+- [Dive Director](https://github.com/dorian-erkens/dive-director) — Assistant DP pour Claude Code (8 agents, `/plan-dive`)
+- [Dive Director App](https://github.com/dorian-erkens/dive-director-app) — Web app (FastAPI + React) avec carte des épaves, chat IA et inspector panel
 
 ## Licence
 
@@ -268,4 +269,5 @@ All data comes from the [SHOM open data WFS API](https://data.shom.fr/) (WFS 1.1
 
 ### Used by
 
-- [Dive Director](https://github.com/dorian-erkens/dive-director) — AI-powered Dive Director assistant for Claude Code
+- [Dive Director](https://github.com/dorian-erkens/dive-director) — AI-powered Dive Director assistant for Claude Code (8 agents, `/plan-dive`)
+- [Dive Director App](https://github.com/dorian-erkens/dive-director-app) — Web app (FastAPI + React) with wreck map, AI chat, and inspector panel
