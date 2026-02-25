@@ -123,6 +123,8 @@ npm install
 npm run build
 ```
 
+**Important:** The `dist/` folder is not committed — you must run `npm run build` before the server can start.
+
 ### Configure in Claude Code
 
 Add to your `~/.claude/settings.json`:

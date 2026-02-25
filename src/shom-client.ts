@@ -8,6 +8,21 @@
 const SHOM_WFS_URL = "https://services.data.shom.fr/INSPIRE/wfs";
 const LAYER = "EPAVES_BDD_WFS:wrecks";
 
+// Simple in-memory cache (5 min TTL)
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const cache = new Map<string, { data: WfsResponse; ts: number }>();
+
+function getCached(key: string): WfsResponse | null {
+  const entry = cache.get(key);
+  if (entry && Date.now() - entry.ts < CACHE_TTL_MS) return entry.data;
+  if (entry) cache.delete(key);
+  return null;
+}
+
+function setCache(key: string, data: WfsResponse): void {
+  cache.set(key, { data, ts: Date.now() });
+}
+
 export interface ShomWreck {
   id: string;
   nom: string | null;
@@ -90,13 +105,19 @@ async function wfsRequest(params: Record<string, string>): Promise<WfsResponse> 
     SRSNAME: "EPSG:4326",
   };
   const allParams = { ...base, ...params };
+  const cacheKey = JSON.stringify(allParams);
+  const cached = getCached(cacheKey);
+  if (cached) return cached;
+
   const url = `${SHOM_WFS_URL}?${new URLSearchParams(allParams).toString()}`;
 
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`SHOM WFS error: ${response.status} ${response.statusText}`);
   }
-  return (await response.json()) as WfsResponse;
+  const data = (await response.json()) as WfsResponse;
+  setCache(cacheKey, data);
+  return data;
 }
 
 /**
@@ -129,7 +150,12 @@ export async function searchWrecksByBbox(
 export async function searchWreckByName(name: string): Promise<{ wrecks: ShomWreck[]; total: number }> {
   // Use CQL_FILTER with LIKE for name search (case insensitive)
   // GeoServer supports CQL_FILTER on WFS
-  const filter = `nom ILIKE '%${name.replace(/'/g, "''")}%'`;
+  // Sanitize: strip everything except letters, digits, spaces, and hyphens
+  const sanitized = name.replace(/[^a-zA-ZÀ-ÿ0-9 \-]/g, "");
+  if (!sanitized) {
+    return { wrecks: [], total: 0 };
+  }
+  const filter = `nom ILIKE '%${sanitized}%'`;
   const params: Record<string, string> = {
     CQL_FILTER: filter,
   };
